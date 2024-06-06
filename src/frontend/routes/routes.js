@@ -10,8 +10,9 @@ router.get('/', function (req, res, next) {
     res.render('index', {title: 'Express', checkout: checkout});
 });
 
-router.post('/checkout', function (req, res, next) {
-    let resp = axios.post('http://orderservice:80/checkout', req.body);
+router.post('/checkout', async function (req, res, next) {
+    let resp = await axios.post('http://orderservice:80/checkout', req.body);
+    console.log(resp.data);
     res.json({status: 'ok'});
 });
 

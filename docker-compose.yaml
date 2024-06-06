@@ -8,3 +8,8 @@ services:
     build: ./src/orderservice
     ports:
       - "8081:80"
+
+  cartservice:
+    build: ./src/cartservice
+    ports:
+      - "8082:80"
