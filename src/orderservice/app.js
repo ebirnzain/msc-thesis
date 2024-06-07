@@ -5,7 +5,6 @@ const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 
 const router = require('./api/routes');
-
 const app = express();
 
 app.use(logger('dev'));

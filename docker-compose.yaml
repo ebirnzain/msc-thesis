@@ -13,3 +13,18 @@ services:
     build: ./src/cartservice
     ports:
       - "8082:80"
+
+  catalogservice:
+    build: ./src/catalogservice
+    ports:
+      - "8083:80"
+
+  paymentservice:
+    build: ./src/paymentservice
+    ports:
+      - "8084:80"
+
+  shippingservice:
+    build: ./src/shippingservice
+    ports:
+      - "8085:80"

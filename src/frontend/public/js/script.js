@@ -3,6 +3,17 @@ function placeOrder() {
         customer: {
             name: 'John Doe',
             email: ''
+        },
+        creditCardInfo: {
+            number: '1234567890123456',
+            expirationDate: '01/23',
+            cvv: '123'
+        },
+        address: {
+            street: '123 Main St',
+            city: 'Springfield',
+            state: 'IL',
+            zip: '62701'
         }
     };
 
