@@ -23,4 +23,8 @@ router.post('/', function (req, res, next) {
     res.json({products: products.filter(product => req.body.productIds.includes(product.id))});
 });
 
+router.get('/', function (req, res, next) {
+    res.json({products: products});
+});
+
 module.exports = router;
