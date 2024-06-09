@@ -4,8 +4,10 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const cookieSession = require('cookie-session');
 const logger = require('morgan');
+const uuid = require('uuid');
 
 const router = require('./routes/routes');
+const axios = require("axios");
 
 const app = express();
 
@@ -17,6 +19,13 @@ app.use(express.json());
 app.use(express.urlencoded({extended: false}));
 app.use(cookieParser());
 app.use(cookieSession({name: 'session', keys: ['key1', 'key2']}));
+
+app.use(function (req, res, next) {
+    req.session.id = req.session.id || uuid.v4();
+    console.log(req.session);
+    next()
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', router);

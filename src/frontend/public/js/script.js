@@ -19,7 +19,7 @@ function placeOrder() {
 
     console.log(order);
 
-    fetch('/checkout', {
+    fetch('cart/checkout', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
