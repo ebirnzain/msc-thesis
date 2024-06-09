@@ -1,18 +1,18 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
 
 const cartPerUser = {};
 
-router.get('/', function (req, res, next) {
-    const id = req.cookies['session'];
+router.get("/:id", function (req, res, next) {
+    const id = req.params.id;
     res.json({items: cartPerUser[id] || []});
 });
 
-router.post('/', function (req, res, next) {
-    const id = req.cookies['session'];
+router.post("/:id", function (req, res, next) {
+    const id = req.params.id;
     const item = {
         productId: parseInt(req.body.productId), quantity: parseInt(req.body.quantity)
-    }
+    };
     if (!cartPerUser[id]) {
         cartPerUser[id] = [];
     }
@@ -23,13 +23,13 @@ router.post('/', function (req, res, next) {
         cartPerUser[id].push(item);
     }
 
-    res.json({status: 'ok'});
+    res.json({status: "ok"});
 });
 
-router.delete('/', function (req, res, next) {
-    const id = req.cookies['session'];
+router.delete("/:id", function (req, res, next) {
+    const id = req.params.id;
     delete cartPerUser[id];
-    res.json({status: 'ok'});
+    res.json({status: "ok"});
 });
 
 module.exports = router;
