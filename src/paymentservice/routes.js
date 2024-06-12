@@ -3,7 +3,7 @@ var router = express.Router();
 
 router.post("/", function (req, res, next) {
     console.log(req.body);
-    res.json({status: "ok"});
+    res.sendStatus(201);
 });
 
 module.exports = router;

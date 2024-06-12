@@ -3,15 +3,31 @@ extends layout
 block content
     h1= title
 
-    form(action="/cart/empty" method="post")
-        input(type="submit" value="Empty cart")
-    ul
-        each item in cart
-            li= item.name
-            p= item.price
-            p= item.quantity
+    if cart.length === 0
+        p Your cart is empty.
+        a(href="/") Go back to the store.
+    else
+        table.table.table-striped
+            thead
+                tr
+                    th Name
+                    th Price
+                    th Quantity
+                    th Subtotal
+            tbody
+                each item in cart
+                    tr
+                        td= item.name
+                        td #{item.price} €
+                        td= item.quantity
+                        td #{item.price * item.quantity} €
+        p Total: #{cart.reduce((acc, item) => acc + item.price * item.quantity, 0)} €
 
-    form(action="/cart/checkout" method="post")
-        input(type="submit" value="Checkout")
+        div.d-flex.justify-content-between
+            form(action="/cart/empty" method="post")
+                input.btn.btn-danger(type="submit" value="Empty cart")
+            form(action="/cart/checkout" method="post")
+                input.btn.btn-primary(type="submit" value="Checkout")
+
 
 

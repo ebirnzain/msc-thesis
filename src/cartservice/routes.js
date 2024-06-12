@@ -1,35 +1,43 @@
-var express = require("express");
-var router = express.Router();
+const express = require("express");
+const {createClient} = require("redis");
+const router = express.Router();
 
-const cartPerUser = {};
+const redis = createClient({url: "redis://db_cartservice:6379"});
 
-router.get("/:id", function (req, res, next) {
-    const id = req.params.id;
-    res.json({items: cartPerUser[id] || []});
+redis.connect().then(() => {
+    console.log("connected to redis");
+}).catch(err => {
+    console.log(err);
 });
 
-router.post("/:id", function (req, res, next) {
+router.get("/:id", async function (req, res, next) {
+    const id = req.params.id;
+    const cart = await redis.get(id);
+    res.json({items: JSON.parse(cart) || []});
+});
+
+router.post("/:id", async function (req, res, next) {
     const id = req.params.id;
     const item = {
         productId: parseInt(req.body.productId), quantity: parseInt(req.body.quantity)
     };
-    if (!cartPerUser[id]) {
-        cartPerUser[id] = [];
-    }
-    let prod = cartPerUser[id].find(prod => prod.productId === item.productId);
+
+    const cart = await redis.get(id);
+    let items = JSON.parse(cart) || [];
+    let prod = items.find(prod => prod.productId === item.productId);
     if (prod) {
         prod.quantity += item.quantity;
     } else {
-        cartPerUser[id].push(item);
+        items.push(item);
     }
-
-    res.json({status: "ok"});
+    await redis.set(id, JSON.stringify(items));
+    res.sendStatus(201);
 });
 
-router.delete("/:id", function (req, res, next) {
+router.delete("/:id", async function (req, res, next) {
     const id = req.params.id;
-    delete cartPerUser[id];
-    res.json({status: "ok"});
+    await redis.del(id);
+    res.sendStatus(204);
 });
 
 module.exports = router;

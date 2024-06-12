@@ -39,8 +39,9 @@ router.post("/cart/empty", async function (req, res, next) {
 });
 
 router.post("/cart/checkout", async function (req, res, next) {
-    let resp = await axios.post("http://orderservice:80/checkout", req.body, {headers: req.headers});
-    res.redirect("/cart");
+    let resp = await axios.post("http://orderservice:80/checkout", req.body, {headers: {"Cookie": `session.id=${req.session.id}`}});
+    console.log(resp.data);
+    res.render("order", {title: "Order", status: resp.data.status, order: resp.data.order});
 });
 
 module.exports = router;

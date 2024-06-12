@@ -4,4 +4,6 @@ block content
     h1= title
     p Thank you for your order!
 
-    p Your order number is #{order.id}
+    p Confirmation number: #{order.id}
+    p Tracking number: #{order.trackingId}
+    p Total paid: #{order.total} €
