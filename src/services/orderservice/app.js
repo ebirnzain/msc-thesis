@@ -15,10 +15,12 @@ app.use(cookieParser());
 app.use("/", router);
 
 app.use(function (req, res, next) {
+    console.log("error a");
     next(createError(404));
 });
 
 app.use(function (err, req, res, next) {
+    console.log("error b")
     res.locals.message = err.message;
     res.locals.error = req.app.get("env") === "development" ? err : {};
     res.status(err.status || 500);

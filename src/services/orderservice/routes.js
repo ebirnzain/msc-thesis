@@ -3,6 +3,7 @@ const axios = require("axios");
 const router = express.Router();
 
 router.post("/checkout", async function (req, res, next) {
+    console.log("checkout");
     console.log(req.cookies);
     console.log(req.body);
     let sessionId = req.cookies["session.id"];

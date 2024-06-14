@@ -1,6 +1,6 @@
 services:
   frontend:
-    build: ./src/frontend
+    build: ./src/services/frontend
     ports:
       - "8080:80"
     depends_on:
@@ -9,9 +9,20 @@ services:
       - catalogservice
 
   orderservice:
-    build: ./src/orderservice
+    build: ./src/router
     ports:
       - "8081:80"
+
+  orderservice_b:
+    build: ./src/services/orderservice
+    depends_on:
+      - cartservice
+      - catalogservice
+      - paymentservice
+      - shippingservice
+
+  orderservice_a:
+    build: ./src/services/orderservice
     depends_on:
       - cartservice
       - catalogservice
@@ -19,7 +30,7 @@ services:
       - shippingservice
 
   cartservice:
-    build: ./src/cartservice
+    build: ./src/services/cartservice
     ports:
       - "8082:80"
     depends_on:
@@ -31,7 +42,7 @@ services:
       - "6379:6379"
 
   catalogservice:
-    build: ./src/catalogservice
+    build: ./src/services/catalogservice
     ports:
       - "8083:80"
     environment:
@@ -62,17 +73,17 @@ services:
   db_catalogservice_flyway:
     image: flyway/flyway
     volumes:
-      - ./src/catalogservice/db/migrations:/flyway/sql
+      - ./src/services/catalogservice/db/migrations:/flyway/sql
     command: -url=jdbc:mysql://db_catalogservice:3306/catalog?allowPublicKeyRetrieval=true -user=root -password=password -connectRetries=60 migrate
     depends_on:
       - db_catalogservice
 
   paymentservice:
-    build: ./src/paymentservice
+    build: ./src/services/paymentservice
     ports:
       - "8084:80"
 
   shippingservice:
-    build: ./src/shippingservice
+    build: ./src/services/shippingservice
     ports:
       - "8085:80"

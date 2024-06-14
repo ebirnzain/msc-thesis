@@ -5,7 +5,7 @@ const router = express.Router();
 const redis = createClient({url: "redis://db_cartservice:6379"});
 
 redis.connect().then(() => {
-    console.log("connected to redis");
+    console.log("Connected to Redis");
 }).catch(err => {
     console.log(err);
 });

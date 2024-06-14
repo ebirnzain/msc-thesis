@@ -1,15 +1,15 @@
 const express = require("express");
-const axios = require("axios");
 const router = express.Router();
+const axios = require("axios");
 
 router.get("/", async function (req, res, next) {
-    resp = await axios.get("http://catalogservice:80");
-    console.log(resp.data);
-    res.render("index", {title: "Products", products: resp.data.products});
+    let products = (await axios.get("http://catalogservice:80")).data.products;
+    res.render("index", {title: "Catalog", products: products});
 });
 
 router.get("/cart", async function (req, res, next) {
     let resp = await axios.get(`http://cartservice:80/${req.session.id}`);
+
     // TODO: maybe handle this in cartservice to make things more interesting? -> removing cart service or product service
     let productIds = resp.data.items.map(item => parseInt(item.productId));
     let products = (await axios.post("http://catalogservice:80", {productIds: productIds})).data.products;
@@ -35,13 +35,12 @@ router.post("/cart", async function (req, res, next) {
 });
 
 router.post("/cart/empty", async function (req, res, next) {
-    let resp = await axios.delete(`http://cartservice:80/${req.session.id}`);
+    await axios.delete(`http://cartservice:80/${req.session.id}`);
     res.redirect("/cart");
 });
 
 router.post("/cart/checkout", async function (req, res, next) {
     let resp = await axios.post("http://orderservice:80/checkout", req.body, {headers: {"Cookie": `session.id=${req.session.id}`}});
-    console.log(resp.data);
     res.render("order", {title: "Order", status: resp.data.status, order: resp.data.order});
 });
 
