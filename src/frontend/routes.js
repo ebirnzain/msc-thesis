@@ -4,6 +4,7 @@ const router = express.Router();
 
 router.get("/", async function (req, res, next) {
     resp = await axios.get("http://catalogservice:80");
+    console.log(resp.data);
     res.render("index", {title: "Products", products: resp.data.products});
 });
 

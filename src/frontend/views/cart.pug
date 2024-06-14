@@ -7,27 +7,60 @@ block content
         p Your cart is empty.
         a(href="/") Go back to the store.
     else
-        table.table.table-striped
-            thead
-                tr
-                    th Name
-                    th Price
-                    th Quantity
-                    th Subtotal
-            tbody
-                each item in cart
-                    tr
-                        td= item.name
-                        td #{item.price} €
-                        td= item.quantity
-                        td #{item.price * item.quantity} €
-        p Total: #{cart.reduce((acc, item) => acc + item.price * item.quantity, 0)} €
+        div.row
+            div.col-md-6
+                div.d-flex.justify-content-between
+                    h2 Overview
+                    div.d-flex
+                        form(action="/cart/empty" method="post").px-2
+                            input.btn.btn-danger(type="submit" value="Empty cart")
+                        div
+                            a.btn.btn-primary(href="/") Continue shopping
+                table.table.table-striped
+                    thead
+                        tr
+                            th Name
+                            th Price
+                            th Quantity
+                            th Subtotal
+                    tbody
+                        each item in cart
+                            tr
+                                td= item.name
+                                td #{item.price} €
+                                td= item.quantity
+                                td #{item.price * item.quantity} €
+                p Total: #{cart.reduce((acc, item) => acc + item.price * item.quantity, 0)} €
 
-        div.d-flex.justify-content-between
-            form(action="/cart/empty" method="post")
-                input.btn.btn-danger(type="submit" value="Empty cart")
-            form(action="/cart/checkout" method="post")
-                input.btn.btn-primary(type="submit" value="Checkout")
+
+            div.col-md-6
+                form(action="/cart/checkout" method="post")
+                    h2 Shipping information
+                    div.form-group
+                        label(for="address") Address
+                        input.form-control(type="text" name="shippingInfo[address]" required)
+                    div.row
+                        div.form-group.col
+                            label(for="zip") ZIP code
+                            input.form-control(type="text" name="shippingInfo[zip]" required)
+                        div.form-group.col
+                            label(for="city") City
+                            input.form-control(type="text" name="shippingInfo[city]" required)
+                    div.form-group
+                        label(for="country") Country
+                        input.form-control(type="text" name="shippingInfo[country]" required)
+                    h2 Payment information
+                    div.form-group
+                        label(for="card") Card number
+                        input.form-control(type="text" name="paymentInfo[card]" required)
+                    div.row
+                        div.form-group.co
+                            label(for="expiry") Expiry date
+                            input.form-control(type="text" name="paymentInfo[expiry]" required)
+                        div.form-group.col
+                            label(for="cvv") CVV
+                            input.form-control(type="text" name="paymentInfo[cvv]" required)
+                    input.btn.btn-primary(type="submit" value="Checkout").my-2
 
 
 

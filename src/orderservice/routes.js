@@ -4,6 +4,7 @@ const router = express.Router();
 
 router.post("/checkout", async function (req, res, next) {
     console.log(req.cookies);
+    console.log(req.body);
     let sessionId = req.cookies["session.id"];
     let result = await axios.get(`http://cartservice:80/${sessionId}`);
     const cart = result.data;
@@ -22,7 +23,7 @@ router.post("/checkout", async function (req, res, next) {
     });
     console.log("price: ", price);
 
-    result = await axios.post("http://paymentservice:80", {price: price, creditCardInfo: req.body.creditCardInfo});
+    result = await axios.post("http://paymentservice:80", {price: price, paymentInfo: req.body.paymentInfo});
     console.log("payment status: ", result.data);
 
     await axios.delete(`http://cartservice:80/${sessionId}`);
@@ -30,7 +31,7 @@ router.post("/checkout", async function (req, res, next) {
 
     result = await axios.post("http://shippingservice:80", req.body.shippingInfo);
     const shippingInfo = result.data;
-    console.log("shipping status: ", result.data);
+    console.log("tracking id: ", result.data);
 
     let order = {
         id: "1234", items: cart.items, total: price, trackingId: shippingInfo.trackingId

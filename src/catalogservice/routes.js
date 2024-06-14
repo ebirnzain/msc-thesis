@@ -1,22 +1,34 @@
 var express = require("express");
 var router = express.Router();
 
-const products = [{
-    id: 1, name: "product1", price: 100
-}, {
-    id: 2, name: "product2", price: 200
-}, {
-    id: 3, name: "product3", price: 300
-}];
+const db = require("./db/db");
 
-router.post("/", function (req, res, next) {
+router.post("/",  function (req, res, next) {
     const ids = req.body.productIds.map(id => parseInt(id));
-    const prods = products.filter(product => ids.includes(product.id));
-    res.json({products: prods});
+    const query = `SELECT *
+                   FROM products
+                   WHERE id IN (${ids.join(",")})`;
+    db.query(query, (err, result) => {
+        if (err) {
+            console.log("Error querying DB", err);
+            res.json({products: []});
+            return;
+        }
+        res.json({products: result});
+    });
 });
 
 router.get("/", function (req, res, next) {
-    res.json({products: products});
+    let products = [];
+    db.query("SELECT * FROM products", (err, result) => {
+        if (err) {
+            console.log("Error querying DB", err);
+            res.json({products: []});
+            return;
+        }
+        console.log("Got products", result);
+        res.json({products: result});
+    });
 });
 
 module.exports = router;
