@@ -1,0 +1,86 @@
+services:
+  gateway:
+    build: ./src/xp/gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+    restart: always
+
+  frontend:
+    build: ./src/services/frontend
+    ports:
+      - "8079:80"
+    depends_on:
+      - cartservice
+      - orderservice
+      - catalogservice
+
+  orderservice:
+    build: ./src/services/orderservice
+    ports:
+      - "8081:80"
+    depends_on:
+      - cartservice
+      - catalogservice
+      - paymentservice
+      - shippingservice
+
+  cartservice:
+    build: ./src/services/cartservice
+    ports:
+      - "8082:80"
+    depends_on:
+      - db_cartservice
+
+  db_cartservice:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  catalogservice:
+    build: ./src/services/catalogservice
+    ports:
+      - "8083:80"
+    environment:
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: catalog
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_HOST: db_catalogservice
+      MYSQL_PORT: 3306
+    depends_on:
+      db_catalogservice:
+        condition: service_healthy
+
+  db_catalogservice: # not in original system, but added here
+    image: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: catalog
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    healthcheck:
+      test: [ "CMD", "mysqladmin" ,"ping", "-h", "localhost" ]
+      timeout: 5s
+      retries: 10
+
+  db_catalogservice_flyway:
+    image: flyway/flyway
+    volumes:
+      - ./src/services/catalogservice/db/migrations:/flyway/sql
+    command: -url=jdbc:mysql://db_catalogservice:3306/catalog?allowPublicKeyRetrieval=true -user=root -password=password -connectRetries=60 migrate
+    depends_on:
+      - db_catalogservice
+
+  paymentservice:
+    build: ./src/services/paymentservice
+    ports:
+      - "8084:80"
+
+  shippingservice:
+    build: ./src/services/shippingservice
+    ports:
+      - "8085:80"

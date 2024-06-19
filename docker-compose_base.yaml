@@ -9,20 +9,9 @@ services:
       - catalogservice
 
   orderservice:
-    build: ./src/router
+    build: ./src/services/orderservice
     ports:
       - "8081:80"
-
-  orderservice_b:
-    build: ./src/services/orderservice
-    depends_on:
-      - cartservice
-      - catalogservice
-      - paymentservice
-      - shippingservice
-
-  orderservice_a:
-    build: ./src/services/orderservice
     depends_on:
       - cartservice
       - catalogservice
