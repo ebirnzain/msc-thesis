@@ -3,19 +3,19 @@ var router = express.Router();
 
 const db = require("./db/db");
 
-router.post("/", function (req, res, next) {
+router.post("/", async function (req, res, next) {
     console.log(req.body);
-    const experiment = db.createExperiment(req.body);
+    const experiment = await db.createExperiment(req.body);
     res.json(experiment);
 });
 
-router.get("/", function (req, res, next) {
-    const experiments = db.getExperiments();
+router.get("/", async function (req, res, next) {
+    const experiments = await db.getExperiments();
     res.json(experiments);
 });
 
-router.get("/:id", function (req, res, next) {
-    const experiment = db.getExperiment(req.params.id);
+router.get("/:id", async function (req, res, next) {
+    const experiment = await db.getExperiment(req.params.id);
     res.json(experiment);
 });
 
