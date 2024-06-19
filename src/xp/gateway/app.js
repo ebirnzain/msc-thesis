@@ -1,32 +1,18 @@
-const express = require("express");
-const logger = require("morgan");
-const cookieParser = require("cookie-parser");
-const cookieSession = require("cookie-session");
+const Service = require("./service");
 const {createProxyMiddleware} = require("http-proxy-middleware");
+const ExperimentDB = require("./experimentDB");
 
-const app = express();
+const experimentDB = new ExperimentDB();
+experimentDB.fetchExperiments();
 
-app.use(logger("dev"));
-app.use(cookieParser());
-app.use(cookieSession({name: "session", keys: ["key1", "key2"]}));
+const service = new Service()
+    .withCookieSession();
 
-let experiments;
-fetch("http://experimentservice:80").then(async function (response) {
-    console.log("Fetching experiments");
-    experiments = await response.json();
-    console.log("Fetched experiments: " + JSON.stringify(experiments));
-});
-app.use(async function (req, res, next) {
-    if (!experiments) {
-        experiments = await (await fetch("http://experimentservice:80")).json();
-    }
-    next();
-});
-
-app.use(async function (req, res, next) {
+service.use(async function (req, res, next) {
     console.log("Captured request for: " + req.originalUrl);
 
     if (!req.session.assignment) {
+        let experiments = experimentDB.getExperiments();
         let experiment = experiments[Math.floor(Math.random() * experiments.length)];
         let variant = experiment.variants[Math.floor(Math.random() * experiment.variants.length)];
         req.session.assignment = {experiment: experiment.id, variant: variant.id, configuration: variant.services};
@@ -40,4 +26,4 @@ app.use(async function (req, res, next) {
     })(req, res, next);
 });
 
-module.exports = app;
+module.exports = service.start();

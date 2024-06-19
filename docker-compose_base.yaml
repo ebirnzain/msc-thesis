@@ -1,6 +1,10 @@
 services:
   frontend:
-    build: ./src/services/frontend
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=frontend
     ports:
       - "8080:80"
     depends_on:
@@ -9,7 +13,11 @@ services:
       - catalogservice
 
   orderservice:
-    build: ./src/services/orderservice
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=orderservice
     ports:
       - "8081:80"
     depends_on:
@@ -19,7 +27,11 @@ services:
       - shippingservice
 
   cartservice:
-    build: ./src/services/cartservice
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=cartservice
     ports:
       - "8082:80"
     depends_on:
@@ -31,7 +43,11 @@ services:
       - "6379:6379"
 
   catalogservice:
-    build: ./src/services/catalogservice
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=catalogservice
     ports:
       - "8083:80"
     environment:
@@ -68,11 +84,19 @@ services:
       - db_catalogservice
 
   paymentservice:
-    build: ./src/services/paymentservice
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=paymentservice
     ports:
       - "8084:80"
 
   shippingservice:
-    build: ./src/services/shippingservice
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=shippingservice
     ports:
       - "8085:80"

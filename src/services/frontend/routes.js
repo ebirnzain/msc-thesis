@@ -4,7 +4,8 @@ const axios = require("axios");
 
 router.get("/", async function (req, res, next) {
     console.log(req.session.configuration.catalogService);
-    let products = (await axios.get(req.session.configuration.catalogService)).data.products;
+    let products = (await axios.get(req.session.configuration.catalogService)).data;
+    console.log("Products: ", products);
     res.render("index", {title: "Catalog", products: products});
 });
 
@@ -15,7 +16,7 @@ router.get("/cart", async function (req, res, next) {
 
     // TODO: maybe handle this in cartservice to make things more interesting? -> removing cart service or product service
     let productIds = resp.data.items.map(item => parseInt(item.productId));
-    let products = (await axios.post(req.session.configuration.catalogService, {productIds: productIds})).data.products;
+    let products = (await axios.post(req.session.configuration.catalogService, {productIds: productIds})).data;
     console.log("Products: ", products);
 
     const items = resp.data.items.map(item => {

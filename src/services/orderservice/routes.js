@@ -3,6 +3,7 @@ const axios = require("axios");
 const router = express.Router();
 
 router.post("/checkout", async function (req, res, next) {
+    console.log("checkout request: ", req.body);
     let sessionId = req.session.id;
     let cartService = req.session.configuration.cartService;
     let result = await axios.get(`${cartService}/${sessionId}`);
@@ -12,8 +13,7 @@ router.post("/checkout", async function (req, res, next) {
     const productIds = cart.items.map(item => item.productId);
     console.log("productIds: ", productIds);
     let catalogService = req.session.configuration.catalogService;
-    result = await axios.post(catalogService, {productIds: productIds});
-    const products = result.data.products;
+    let products = (await axios.post(catalogService, {productIds: productIds})).data;
     console.log("products: ", products);
 
     let price = 0;
