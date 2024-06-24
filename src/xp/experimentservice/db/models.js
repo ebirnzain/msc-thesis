@@ -15,3 +15,11 @@ const experimentSchema = new mongoose.Schema({
     hypothesis: String,
     variants: [variantSchema]
 });
+
+const Experiment = mongoose.model("Experiment", experimentSchema);
+const Variant = mongoose.model("Variant", variantSchema);
+
+module.exports = {
+    Experiment,
+    Variant
+}

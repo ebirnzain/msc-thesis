@@ -18,8 +18,6 @@ services:
       dockerfile: ./chassis/Dockerfile
       args:
         - service=orderservice
-    ports:
-      - "8081:80"
     depends_on:
       - cartservice
       - catalogservice
@@ -32,15 +30,11 @@ services:
       dockerfile: ./chassis/Dockerfile
       args:
         - service=cartservice
-    ports:
-      - "8082:80"
     depends_on:
       - db_cartservice
 
   db_cartservice:
     image: redis:alpine
-    ports:
-      - "6379:6379"
 
   catalogservice:
     build:
@@ -48,8 +42,6 @@ services:
       dockerfile: ./chassis/Dockerfile
       args:
         - service=catalogservice
-    ports:
-      - "8083:80"
     environment:
       MYSQL_USER: user
       MYSQL_PASSWORD: password
@@ -63,8 +55,6 @@ services:
 
   db_catalogservice: # not in original system, but added here
     image: mysql
-    ports:
-      - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: catalog
@@ -89,8 +79,6 @@ services:
       dockerfile: ./chassis/Dockerfile
       args:
         - service=paymentservice
-    ports:
-      - "8084:80"
 
   shippingservice:
     build:
@@ -98,5 +86,3 @@ services:
       dockerfile: ./chassis/Dockerfile
       args:
         - service=shippingservice
-    ports:
-      - "8085:80"

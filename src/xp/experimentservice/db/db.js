@@ -1,49 +1,54 @@
-const {MongoClient} = require("mongodb");
-const initdata = require("./initdb.js");
+const mongoose = require("mongoose");
+const {Experiment, Variant} = require("./models.js");
+const initData = require("./init/initdb.js");
 
 const uri = `mongodb://db_experimentservice:27017`;
 
-
-const client = new MongoClient(uri)
-
-client.connect().then(() => {
-    console.log("Connection established");
-    const db = client.db("experiments");
-    const collection = db.collection("experiments");
-    client.db("experiments").collection("experiments").deleteMany({}).then(() => {
-        console.log("Collection cleared");
-        collection.insertMany(initdata).then(() => {
-            console.log("Initial data inserted");
-            collection.find({}).toArray().then((data) => {
-                console.log("Data: ", data);
-            }).catch((err) => {
-                console.log("Error reading data", err);
-            });
-
-        }).catch((err) => {
-            console.log("Error inserting initial data", err);
+class DB {
+    constructor() {
+        this.db = mongoose.connection;
+        this.db.on("error", console.error.bind(console, "connection error:"));
+        this.db.once("open", function () {
+            console.log("Connected to db");
         });
-    }).catch((err) => {
-        console.log("Error clearing collection", err);
-    });
-}).catch((err) => {
-    console.log("Error connecting to DB", err);
-});
+    }
 
-async function getExperiments() {
-    return client.db("experiments").collection("experiments").find({}).toArray();
+    async connect() {
+        await mongoose.connect(uri, {useNewUrlParser: true, useUnifiedTopology: true});
+
+        await Experiment.deleteMany({});
+        for (let experiment of initData) {
+            await Experiment.create(experiment);
+        }
+    }
+
+    async close() {
+        await mongoose.connection.close();
+    }
+
+    async getExperiments() {
+        return mongoose.model("Experiment").find();
+    }
+
+    async getExperiment(id) {
+        return mongoose.model("Experiment").findById(id);
+    }
+
+    async createExperiment(experiment) {
+        return mongoose.model("Experiment").create(experiment);
+    }
+
+    async updateExperiment(id, experiment) {
+        return mongoose.model("Experiment").findByIdAndUpdate(id, experiment);
+    }
+
+    async deleteExperiment(id) {
+        return mongoose.model("Experiment").findByIdAndDelete(id);
+    }
+
 }
 
-async function getExperiment(id) {
-    return client.db("experiments").collection("experiments").findOne({id: id});
-}
+db = new DB();
+db.connect()
 
-async function createExperiment(experiment) {
-    return client.db("experiments").collection("experiments").insertOne(experiment);
-}
-
-module.exports = {
-    getExperiments,
-    getExperiment,
-    createExperiment
-};
+module.exports = db;

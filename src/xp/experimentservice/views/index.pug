@@ -1,0 +1,37 @@
+extends layout
+
+block content
+    h1 Experiments
+    if experiments.length
+        table.table.table-striped
+            thead
+                tr
+                    th Name
+                    th Hypothesis
+                    th Variants
+            tbody
+                each experiment in experiments
+                    tr
+                        td= experiment.name
+                        td= experiment.hypothesis
+                        td
+                            ul
+                                each variant in experiment.variants
+                                    li= variant.name
+                        td
+                            a.btn.btn-secondary(href=`/experiments/${experiment.id}`) View
+
+    else
+        p No experiments yet.
+
+    h2 Add Experiment
+    //div with restricted width to prevent form from stretching
+    div(style="max-width: 18rem;")
+        form(action="/experiments" method="post")
+            div.form-group
+                label(for="name") Name
+                input.form-control(type="text" name="name" id="name")
+            div.form-group
+                label(for="hypothesis") Hypothesis
+                input.form-control(type="text" name="hypothesis" id="hypothesis")
+            button.btn.btn-primary.my-2(type="submit") Create

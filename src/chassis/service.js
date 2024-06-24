@@ -26,7 +26,11 @@ class Service {
         return this;
     }
 
-    use(middleware) {
+    use(middleware, path) {
+        if (path) {
+            this.app.use(path, middleware);
+            return this;
+        }
         this.app.use(middleware);
         return this;
     }

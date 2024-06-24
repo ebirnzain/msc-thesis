@@ -1,6 +1,6 @@
 const Service = require("./service");
 const {createProxyMiddleware} = require("http-proxy-middleware");
-const ExperimentDB = require("./experimentDB");
+const ExperimentDB = require("./experimentClient");
 
 const experimentDB = new ExperimentDB();
 experimentDB.fetchExperiments();
@@ -15,12 +15,12 @@ service.use(async function (req, res, next) {
         let experiments = experimentDB.getExperiments();
         let experiment = experiments[Math.floor(Math.random() * experiments.length)];
         let variant = experiment.variants[Math.floor(Math.random() * experiment.variants.length)];
-        req.session.assignment = {experiment: experiment.id, variant: variant.id, configuration: variant.services};
+        req.session.assignment = {
+            experiment: experiment.id, variant: variant.id, configuration: variant.serviceMapping
+        };
     }
     console.log(req.session.assignment);
     let url = req.session.assignment.configuration["frontend"];
-    console.log("proxying to: " + url);
-
     return createProxyMiddleware({
         target: url, changeOrigin: true
     })(req, res, next);

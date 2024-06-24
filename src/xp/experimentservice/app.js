@@ -1,8 +1,15 @@
 const Service = require("./service");
-const routes = require("./routes");
+const express = require("express");
+const path = require("path");
+const router = require("./routes/templates");
+const api = require("./routes/api");
 
 const service = new Service()
+    .withViews(path.join(__dirname, "views"), "pug")
     .withBodyParser()
-    .use(routes);
+    .use(express.static(path.join(__dirname, "public")))
+    .use(router, '/')
+    .use(api, '/api');
+
 
 module.exports = service.start();

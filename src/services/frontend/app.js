@@ -10,21 +10,23 @@ const service = new Service()
     .use(express.static(path.join(__dirname, "public")))
     .withCookieSession()
 
+const defaultConfiguration = {
+    catalogService: "http://catalogservice:80",
+    cartService: "http://cartservice:80",
+    orderService: "http://orderservice:80",
+    paymentService: "http://paymentservice:80",
+    shippingService: "http://shippingservice:80"
+};
+
 service.use(function (req, res, next) {
     console.log(`Captured request for: ${req.originalUrl}. Session ID: ${req.session.id}`);
     req.session.id = req.session.id || uuid.v4();
 
     if (!req.session.configuration) {
-        req.session.configuration = {
-            catalogService: "http://catalogservice:80",
-            cartService: "http://cartservice:80",
-            orderService: "http://orderservice:80",
-            paymentService: "http://paymentservice:80",
-            shippingService: "http://shippingservice:80"
-        };
-        console.log(`${req.session.id} - Using default configuration`);
+        req.session.configuration = defaultConfiguration;
+        console.log(`${req.session.id} - No config passed. Using default configuration`);
     } else {
-        console.log(`${req.session.id} - Using custom configuration`);
+        console.log(`${req.session.id} - Using passed configuration`);
     }
     next();
 });

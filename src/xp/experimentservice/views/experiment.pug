@@ -1,0 +1,34 @@
+extends layout
+
+block content
+    h1 Experiment #{experiment.name}
+    p Hypothesis: #{experiment.hypothesis}
+    if experiment.variants.length
+        div.d-flex.flex-wrap
+            each variant in experiment.variants
+                div.card.m-2.style(width="18rem")
+                    div.card-body
+                        h5.card-title= variant.name
+                        p.card-text #{variant.description}
+                        //form(action=`/experiments/${experiment.id}/variants/${variant.id}/delete` method="post")
+                        //    input.btn.btn-danger(type="submit" value="Delete").mx-2
+                        h5.mt-2 Service Mapping
+                        ul
+                            each [key, value] of variant.serviceMapping
+                                li= key + " -> " + value
+    else
+        p No variants yet.
+
+    h2 Add Variant
+    div(style="max-width: 18rem;")
+        form(action=`/experiments/${experiment.id}/variants` method="post")
+            div.form-group
+                label(for="name") Name
+                input.form-control(type="text" name="name" id="name")
+            div.form-group
+                label(for="description") Description
+                input.form-control(type="text" name="description" id="description")
+            div.form-group
+                label(for="serviceMapping") Service Mapping
+                input.form-control(type="text" name="serviceMapping" id="serviceMapping")
+            button.btn.btn-primary(type="submit").my-2 Add Variant
