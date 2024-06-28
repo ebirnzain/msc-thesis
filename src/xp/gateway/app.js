@@ -1,9 +1,12 @@
 const Service = require("./service");
 const {createProxyMiddleware} = require("http-proxy-middleware");
-const ExperimentDB = require("./experimentClient");
+const ExperimentClient = require("./experimentClient");
 
-const experimentDB = new ExperimentDB();
-experimentDB.fetchExperiments();
+const experimentClient = new ExperimentClient();
+setInterval(() => {
+    experimentClient.fetchExperiments();
+    experimentClient.fetchControlVariant();
+}, 5000);
 
 const service = new Service()
     .withCookieSession();
@@ -12,9 +15,15 @@ service.use(async function (req, res, next) {
     console.log("Captured request for: " + req.originalUrl);
 
     if (!req.session.assignment) {
-        let experiments = experimentDB.getExperiments();
+        let experiments = experimentClient.getExperiments();
         let experiment = experiments[Math.floor(Math.random() * experiments.length)];
-        let variant = experiment.variants[Math.floor(Math.random() * experiment.variants.length)];
+        let variant;
+        if (!experiment) {
+            experiment = {id: "none"};
+            variant = experimentClient.getControlVariant();
+        } else {
+            variant = experiment.variants[Math.floor(Math.random() * experiment.variants.length)];
+        }
         req.session.assignment = {
             experiment: experiment.id, variant: variant.id, configuration: variant.serviceMapping
         };

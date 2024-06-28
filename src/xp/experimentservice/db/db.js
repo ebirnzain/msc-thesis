@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
-const {Experiment, Variant} = require("./models.js");
-const initData = require("./init/initdb.js");
+const {Experiment} = require("./models/experiment.js");
+const {experiments, control} = require("./init/initData.js");
+const {Variant} = require("./models/variant");
 
 const uri = `mongodb://db_experimentservice:27017`;
 
@@ -17,17 +18,27 @@ class DB {
         await mongoose.connect(uri, {useNewUrlParser: true, useUnifiedTopology: true});
 
         await Experiment.deleteMany({});
-        for (let experiment of initData) {
+        for (let experiment of experiments) {
             await Experiment.create(experiment);
         }
+        Variant.deleteMany({});
+        await Variant.create(control);
     }
 
     async close() {
         await mongoose.connection.close();
     }
 
-    async getExperiments() {
-        return mongoose.model("Experiment").find();
+    async getExperiments(filters) {
+        if (!filters) {
+            filters = {};
+        }
+
+        if (filters.deployed) {
+            filters.deployed = filters.deployed === "true";
+        }
+        console.log("Filters: ", filters);
+        return mongoose.model("Experiment").find(filters);
     }
 
     async getExperiment(id) {
@@ -46,9 +57,24 @@ class DB {
         return mongoose.model("Experiment").findByIdAndDelete(id);
     }
 
+    async getVariants(filters) {
+        console.log("Get variants with filters: ", filters);
+        if (!filters) {
+            filters = {};
+        }
+
+        if (filters.isControl === "true") {
+            filters["delta"] = 0;
+        }
+
+        filters = {};
+
+        return mongoose.model("Variant").find(filters);
+    }
+
 }
 
 db = new DB();
-db.connect()
+db.connect();
 
 module.exports = db;

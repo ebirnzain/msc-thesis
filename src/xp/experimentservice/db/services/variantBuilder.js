@@ -1,4 +1,4 @@
-const {Experiment, Variant} = require("../models");
+const {Variant} = require("../models/variant");
 
 class VariantBuilder {
     constructor({name, description}) {
@@ -12,10 +12,18 @@ class VariantBuilder {
             "paymentService": "http://paymentservice:80",
             "shippingService": "http://shippingservice:80"
         };
+        this.delta = {};
+
     }
 
     toModel() {
-        return new Variant({name: this.name, description: this.description, serviceMapping: this.serviceMapping});
+        console.log("Creating variant: ", this.name, this.delta);
+        return new Variant({
+            name: this.name,
+            description: this.description,
+            serviceMapping: this.serviceMapping,
+            delta: this.delta
+        });
     }
 
     removeService(serviceName) {
@@ -23,6 +31,7 @@ class VariantBuilder {
             throw new Error(`Service ${serviceName} does not exist`);
         }
         delete this.serviceMapping[serviceName];
+        this.delta[serviceName] = "removed";
         return this;
     }
 
@@ -31,6 +40,7 @@ class VariantBuilder {
             throw new Error(`Service ${serviceName} already exists`);
         }
         this.serviceMapping[serviceName] = serviceUrl;
+        this.delta[serviceName] = "added";
         return this;
     }
 
@@ -39,28 +49,11 @@ class VariantBuilder {
             throw new Error(`Service ${serviceName} does not exist`);
         }
         this.serviceMapping[serviceName] = serviceUrl;
+        this.delta[serviceName] = "modified";
         return this;
     }
 }
 
-const control = new VariantBuilder({name: "Control", description: "No changes"}).toModel();
-
-const experiments = [new Experiment({
-    name: "A/B: Add notification service",
-    hypothesis: "Adding a notification service will increase user engagement",
-    variants: [control, new VariantBuilder({
-        name: "Treatment", description: "Add notifications to frontend and orderservice"
-    })
-        .addService("notificationService", "http://notificationservice:80")
-        .modifyService("orderService", "http://orderservice_1:80")]
-}), new Experiment({
-    name: "A/B: Remove basket service",
-    hypothesis: "Removing the basket service will simplify the architecture",
-    variants: [control, new VariantBuilder({name: "Treatment", description: "Handle basket logic in frontend"})
-        .removeService("cartService")
-        .modifyService("orderService", "http://orderservice_2:80")
-        .modifyService("frontend", "http://frontend_1:80")]
-})];
-
-module.exports = experiments;
-
+module.exports = {
+    VariantBuilder
+}

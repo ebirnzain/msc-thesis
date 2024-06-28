@@ -30,4 +30,11 @@ router.post("/experiments/:id/variants", async function (req, res, next) {
     res.redirect("/experiments/" + experiment.id);
 });
 
+router.post("/experiments/:id/deploy", async function (req, res, next) {
+    let experiment = await db.getExperiment(req.params.id);
+    console.log("Deploying experiment: ", experiment);
+    await db.updateExperiment(req.params.id, {deployed: true});
+    res.redirect("/experiments/" + experiment.id);
+});
+
 module.exports = router;

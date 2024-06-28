@@ -9,6 +9,7 @@ block content
                     th Name
                     th Hypothesis
                     th Variants
+                    th Deployment
             tbody
                 each experiment in experiments
                     tr
@@ -18,6 +19,7 @@ block content
                             ul
                                 each variant in experiment.variants
                                     li= variant.name
+                        td= experiment.deployed ? "Active" : "Inactive"
                         td
                             a.btn.btn-secondary(href=`/experiments/${experiment.id}`) View
 

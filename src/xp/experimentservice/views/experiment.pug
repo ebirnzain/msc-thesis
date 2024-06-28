@@ -3,6 +3,9 @@ extends layout
 block content
     h1 Experiment #{experiment.name}
     p Hypothesis: #{experiment.hypothesis}
+    p Deployment: #{experiment.deployed ? "Active" : "Inactive"}
+    form(action=`/experiments/${experiment.id}/deploy` method="post")
+        button.btn.btn-primary(type="submit")= experiment.deployed ? "Deactivate" : "Activate"
     if experiment.variants.length
         div.d-flex.flex-wrap
             each variant in experiment.variants

@@ -7,19 +7,16 @@ const variantSchema = new mongoose.Schema({
     serviceMapping: {
         type: Map,
         of: String
+    },
+    delta: {
+        type: Map,
+        of: String
     }
 });
 
-const experimentSchema = new mongoose.Schema({
-    name: String,
-    hypothesis: String,
-    variants: [variantSchema]
-});
-
-const Experiment = mongoose.model("Experiment", experimentSchema);
 const Variant = mongoose.model("Variant", variantSchema);
 
 module.exports = {
-    Experiment,
+    variantSchema,
     Variant
 }
