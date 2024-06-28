@@ -3,6 +3,7 @@ const routes = require("./routes");
 
 const service = new Service()
     .withBodyParser()
-    .use(routes);
+    .use(routes)
+    .withErrorHandler();
 
-module.exports = service.start();
+module.exports = service.build();

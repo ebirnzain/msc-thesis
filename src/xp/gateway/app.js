@@ -35,4 +35,4 @@ service.use(async function (req, res, next) {
     })(req, res, next);
 });
 
-module.exports = service.start();
+module.exports = service.build();

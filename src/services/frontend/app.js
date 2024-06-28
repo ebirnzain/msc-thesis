@@ -8,7 +8,7 @@ const service = new Service()
     .withViews(path.join(__dirname, "views"), "pug")
     .withBodyParser()
     .use(express.static(path.join(__dirname, "public")))
-    .withCookieSession()
+    .withCookieSession();
 
 const defaultConfiguration = {
     catalogService: "http://catalogservice:80",
@@ -22,8 +22,10 @@ service.use(function (req, res, next) {
     console.log(`Captured request for: ${req.originalUrl}. Session ID: ${req.session.id}`);
     req.session.id = req.session.id || uuid.v4();
 
-    if (!req.session.configuration) {
-        req.session.configuration = defaultConfiguration;
+    if (!req.session.assignment) {
+        req.session.assignment = {
+            configuration: defaultConfiguration
+        };
         console.log(`${req.session.id} - No config passed. Using default configuration`);
     } else {
         console.log(`${req.session.id} - Using passed configuration`);
@@ -31,6 +33,7 @@ service.use(function (req, res, next) {
     next();
 });
 
-service.use(router);
+service.use(router)
+    .withErrorHandler("error");
 
-module.exports = service.start();
+module.exports = service.build();

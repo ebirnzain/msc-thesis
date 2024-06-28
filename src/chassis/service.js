@@ -35,7 +35,7 @@ class Service {
         return this;
     }
 
-    start() {
+    withErrorHandler(template) {
         this.app.use(function (req, res, next) {
             next(createError(404));
         });
@@ -44,7 +44,17 @@ class Service {
             res.locals.message = err.message;
             res.locals.error = req.app.get("env") === "development" ? err : {};
             res.status(err.status || 500);
+
+            if (template) {
+                return res.render(template);
+            }
+            res.json({error: req.app.get("env") === "development" ? err : {}});
         });
+
+        return this;
+    }
+
+    build() {
         return this.app;
     }
 

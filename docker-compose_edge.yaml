@@ -112,6 +112,36 @@ services:
   db_experimentservice:
     image: mongo
 
+  ### alternative services to be used in experiments ###
+
+  notificationservice_e1:
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=notificationservice
+    profiles:
+      - experiment1
+
+  orderservice_e1:
+    build:
+      context: ./src
+      dockerfile: ./chassis/Dockerfile
+      args:
+        - service=orderservice
+    environment:
+      - NOTIFICATION_ENABLED=true
+    depends_on:
+      - cartservice
+      - catalogservice
+      - paymentservice
+      - shippingservice
+      - notificationservice_e1
+    profiles:
+      - experiment1
+
+
+
 
 
 

@@ -4,13 +4,13 @@ const {VariantBuilder} = require("../services/variantBuilder");
 const control = new VariantBuilder({name: "Control", description: "No changes"}).toModel();
 
 const experiments = [new Experiment({
-    name: "A/B: Add notification service",
-    hypothesis: "Sending users notifications ",
+    name: "A/B/n: Add notification service",
+    hypothesis: "Sending users a notification x days after purchase will make them more likely to return",
     variants: [control, new VariantBuilder({
-        name: "Treatment", description: "Add notifications to frontend and orderservice"
+        name: "Treatment 1", description: "Send notification a day after purchase",
     })
-        .addService("notificationService", "http://notificationservice:80")
-        .modifyService("orderService", "http://orderservice_1:80")]
+        .addService("notificationService", "http://notificationservice_e1:80")
+        .modifyService("orderService", "http://orderservice_e1:80")]
 }), new Experiment({
     name: "A/B: Remove basket service",
     hypothesis: "Removing the basket service will simplify the architecture",

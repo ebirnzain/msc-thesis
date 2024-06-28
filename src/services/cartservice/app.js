@@ -4,5 +4,6 @@ const router = require("./routes");
 const service = new Service()
     .withBodyParser()
     .use(router)
+    .withErrorHandler();
 
-module.exports = service.start();
+module.exports = service.build();

@@ -9,7 +9,8 @@ const service = new Service()
     .withBodyParser()
     .use(express.static(path.join(__dirname, "public")))
     .use(router, '/')
-    .use(api, '/api');
+    .use(api, '/api')
+    .withErrorHandler("error");
 
 
-module.exports = service.start();
+module.exports = service.build();
