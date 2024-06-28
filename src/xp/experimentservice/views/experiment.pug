@@ -19,6 +19,11 @@ block content
                         ul
                             each [key, value] of variant.serviceMapping
                                 li= key + " -> " + value
+                        if variant.delta && variant.delta.size
+                            h5.mt-2 Delta resp. Control
+                            ul
+                                each [key, value] of variant.delta
+                                    li= key + " -> " + value
     else
         p No variants yet.
 

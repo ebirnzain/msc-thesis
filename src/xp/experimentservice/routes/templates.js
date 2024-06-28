@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const axios = require("axios");
 const db = require("../db/db");
 
 router.get("/", async function (req, res, next) {
@@ -22,12 +21,9 @@ router.post("/experiments", async function (req, res, next) {
 });
 
 router.post("/experiments/:id/variants", async function (req, res, next) {
-    let experiment = await db.getExperiment(req.params.id);
     req.body.serviceMapping = JSON.parse(req.body.serviceMapping);
-    experiment.variants.push(req.body);
-    await db.updateExperiment(req.params.id, experiment);
-    console.log("Added variant to experiment: ", experiment);
-    res.redirect("/experiments/" + experiment.id);
+    await db.updateExperiment(req.params.id, req.body);
+    res.redirect("/experiments/" + req.params.id);
 });
 
 router.post("/experiments/:id/deploy", async function (req, res, next) {

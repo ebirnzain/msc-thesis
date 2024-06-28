@@ -5,14 +5,13 @@ const db = require("../db/db");
 
 router.get("/experiments", async function (req, res, next) {
     let filters = req.query;
-    console.log(filters);
     const experiments = await db.getExperiments(filters);
     res.json(experiments);
 });
 
 router.post("/experiments", async function (req, res, next) {
-    console.log(req.body);
-    const experiment = await db.createExperiment(req.body);
+    let experiment = req.body;
+    experiment = await db.createExperiment(req.body);
     res.json(experiment);
 });
 

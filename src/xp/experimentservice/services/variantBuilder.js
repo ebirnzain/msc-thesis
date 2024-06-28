@@ -1,7 +1,7 @@
-const {Variant} = require("../models/variant");
+const {Variant} = require("../db/models/variant");
 
 class VariantBuilder {
-    constructor({name, description}) {
+    constructor({name, description, serviceMapping}) {
         this.name = name;
         this.description = description;
         this.serviceMapping = {
@@ -12,8 +12,28 @@ class VariantBuilder {
             "paymentService": "http://paymentservice:80",
             "shippingService": "http://shippingservice:80"
         };
+
         this.delta = {};
 
+        if (serviceMapping) {
+            this.computeDelta(serviceMapping);
+            this.serviceMapping = serviceMapping;
+        }
+    }
+
+    computeDelta(serviceMapping) {
+        for (const key in serviceMapping) {
+            if (!this.serviceMapping[key]) {
+                this.delta[key] = "added";
+            } else if (this.serviceMapping[key] !== serviceMapping[key]) {
+                this.delta[key] = "modified";
+            }
+        }
+        for (const key in this.serviceMapping) {
+            if (!serviceMapping[key]) {
+                this.delta[key] = "removed";
+            }
+        }
     }
 
     toModel() {
@@ -56,4 +76,4 @@ class VariantBuilder {
 
 module.exports = {
     VariantBuilder
-}
+};

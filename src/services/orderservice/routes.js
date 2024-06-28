@@ -36,7 +36,6 @@ router.post("/checkout", async function (req, res, next) {
     const shippingInfo = result.data;
     console.log("tracking id: ", result.data);
 
-    console.log("NOTIFICATION_ENABLED: ", process.env.NOTIFICATION_ENABLED);
     if (process.env.NOTIFICATION_ENABLED === "true") {
         if (!req.session.assignment.configuration.notificationService) {
             console.error("Notification service not configured - routing misconfigured");

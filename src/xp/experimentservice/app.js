@@ -12,5 +12,4 @@ const service = new Service()
     .use(api, '/api')
     .withErrorHandler("error");
 
-
 module.exports = service.build();

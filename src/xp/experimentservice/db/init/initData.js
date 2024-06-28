@@ -1,5 +1,5 @@
 const {Experiment} = require("../models/experiment");
-const {VariantBuilder} = require("../services/variantBuilder");
+const {VariantBuilder} = require("../../services/variantBuilder");
 
 const control = new VariantBuilder({name: "Control", description: "No changes"}).toModel();
 

@@ -19,7 +19,6 @@ const defaultConfiguration = {
 };
 
 service.use(function (req, res, next) {
-    console.log(`Captured request for: ${req.originalUrl}. Session ID: ${req.session.id}`);
     req.session.id = req.session.id || uuid.v4();
 
     if (!req.session.assignment) {

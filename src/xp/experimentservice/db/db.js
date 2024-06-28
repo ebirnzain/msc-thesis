@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const {Experiment} = require("./models/experiment.js");
 const {experiments, control} = require("./init/initData.js");
 const {Variant} = require("./models/variant");
+const {VariantBuilder} = require("../services/variantBuilder");
 
 const uri = `mongodb://db_experimentservice:27017`;
 
@@ -37,7 +38,7 @@ class DB {
         if (filters.deployed) {
             filters.deployed = filters.deployed === "true";
         }
-        console.log("Filters: ", filters);
+
         return mongoose.model("Experiment").find(filters);
     }
 
@@ -46,10 +47,16 @@ class DB {
     }
 
     async createExperiment(experiment) {
+        if (!experiment.variants) {
+            experiment.variants = [];
+        }
+        experiment.variants = experiment.variants.map(v => new VariantBuilder(v).toModel());
         return mongoose.model("Experiment").create(experiment);
     }
 
-    async updateExperiment(id, experiment) {
+    async updateExperiment(id, variant){
+        let experiment = await mongoose.model("Experiment").findById(id);
+        experiment.variants.push(new VariantBuilder(variant).toModel());
         return mongoose.model("Experiment").findByIdAndUpdate(id, experiment);
     }
 
@@ -58,17 +65,7 @@ class DB {
     }
 
     async getVariants(filters) {
-        console.log("Get variants with filters: ", filters);
-        if (!filters) {
-            filters = {};
-        }
-
-        if (filters.isControl === "true") {
-            filters["delta"] = 0;
-        }
-
-        filters = {};
-
+        filters = {}; //TODO
         return mongoose.model("Variant").find(filters);
     }
 
